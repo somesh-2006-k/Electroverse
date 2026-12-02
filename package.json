@@ -1,0 +1,7 @@
+{
+  "name": "electroverse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.js", "dev": "node server.js", "check": "node --check src/main.js && node --check src/components.js && node --check src/ai-lab.js && node --check src/project-schema.js && node --check src/project-visuals.js && node --check src/projects/led-blink-arduino-uno.js && node --check src/projects/push-button-led-arduino-uno.js && node --check server.js && node scripts/validate-catalog.js" }
+}
