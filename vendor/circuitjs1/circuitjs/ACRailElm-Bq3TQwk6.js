@@ -1,0 +1,1 @@
+import{t as e}from"./VoltageElm-Broeb1Au.js";import{t}from"./RailElm--6m6oZIY.js";var ACRailElm=class extends t{constructor(t,n){super(t,n,e.WF_AC),this.maxVoltage=120*Math.sqrt(2)}getDumpClass(){return t}getShortcut(){return 0}};export{ACRailElm};

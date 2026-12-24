@@ -46,7 +46,7 @@ export function CircuitComponentVisual({ component, x, width = 148 }) {
   const image = isLocalImageAsset(component.image)
     ? `<image x="${x + 25}" y="35" width="98" height="52" preserveAspectRatio="xMidYMid meet" href="${escapeHtml(component.image)}"/>`
     : drawing ? `<svg x="${x + 25}" y="33" width="98" height="54" viewBox="0 0 180 100" aria-hidden="true"><g class="component-symbol">${drawing}</g></svg>` : '';
-  const unavailable = drawing || component.image ? '' : `<text class="circuit-unknown" x="${x + width / 2}" y="69" text-anchor="middle">VISUAL PENDING</text>`;
+  const unavailable = drawing || component.image ? '' : `<text class="circuit-unknown" x="${x + width / 2}" y="69" text-anchor="middle">SYMBOL VARIES BY MODEL</text>`;
   const title = `${component.name}${component.quantity > 1 ? ` × ${component.quantity}` : ''}`;
   return `<g class="circuit-component"><rect class="circuit-component-card" x="${x}" y="18" width="${width}" height="110" rx="3"/><text class="circuit-component-name" x="${x + width / 2}" y="35" text-anchor="middle">${escapeHtml(title)}</text>${image}${unavailable}</g>`;
 }

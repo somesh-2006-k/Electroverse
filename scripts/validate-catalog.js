@@ -11,6 +11,8 @@ import { validatePhysicalLayout, validateProject } from '../src/project-schema.j
 const mainSource = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const aiLabSource = await readFile(new URL('../src/ai-lab.js', import.meta.url), 'utf8');
 const indexSource = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const componentSource = await readFile(new URL('../src/components.js', import.meta.url), 'utf8');
+const placeholderPattern = /information\s+to\s+be\s+added|^t\s*b\s*d$/i;
 const visualBlock = mainSource.match(/const componentVisuals = \{([\s\S]*?)\n\};/);
 assert.ok(visualBlock, 'Component illustration registry exists');
 const visualTypes = new Set(
@@ -20,6 +22,7 @@ const visualTypes = new Set(
 const slugs = components.map((component) => component.slug);
 const duplicateSlugs = slugs.filter((slug, index) => slugs.indexOf(slug) !== index);
 assert.deepEqual(duplicateSlugs, [], 'Component slugs are unique');
+assert.equal(components.length, 45, 'All 45 catalog component IDs remain available');
 
 for (const component of components) {
   assert.ok(component.name?.trim(), `Component ${component.slug} has a name`);
@@ -37,9 +40,13 @@ for (const component of components) {
   const pinVisualSource = await readFile(new URL(`..${component.pinVisual.asset}`, import.meta.url), 'utf8');
   assert.ok(pinVisualSource.includes('<svg'), `${component.slug} SVG asset exists and is readable`);
 
-  for (const studySection of ['limitations', 'commonMistakes', 'troubleshooting', 'related']) {
+  for (const studySection of ['connections', 'applications', 'advantages', 'limitations', 'commonMistakes', 'troubleshooting', 'practicalExamples', 'safetyPrecautions', 'related']) {
     assert.ok(component[studySection]?.length, `${component.slug} has ${studySection} content`);
-    assert.ok(component[studySection].some((entry) => entry !== 'Information to be added'), `${component.slug} has useful ${studySection} content`);
+    assert.ok(component[studySection].every((entry) => typeof entry === 'string' && entry.trim() && !placeholderPattern.test(entry)), `${component.slug} has complete ${studySection} content`);
+  }
+  for (const field of ['componentType', 'terminalCount', 'referenceUnit', 'overview', 'whatItDoes', 'workingPrinciple', 'visualIdentification']) {
+    assert.equal(typeof component[field], 'string', `${component.slug} has ${field}`);
+    assert.ok(component[field].trim() && !placeholderPattern.test(component[field]), `${component.slug} has usable ${field}`);
   }
 
   const diagramLabels = Array.isArray(component.connectionDiagram)
@@ -50,7 +57,7 @@ for (const component of components) {
 
   for (const relatedName of component.related) {
     assert.ok(
-      relatedName === 'Information to be added' || components.some((related) => related.name.toLowerCase() === relatedName.toLowerCase()),
+      components.some((related) => related.name.toLowerCase() === relatedName.toLowerCase()),
       `${component.slug} related entry resolves: ${relatedName}`,
     );
   }
@@ -59,16 +66,22 @@ for (const component of components) {
     assert.equal(typeof specification.label, 'string', `${component.slug} specification has a label`);
     assert.equal(typeof specification.value, 'string', `${component.slug} specification has a value`);
     assert.equal(typeof specification.unit, 'string', `${component.slug} specification has a unit field`);
+    assert.equal(typeof specification.explanation, 'string', `${component.slug} specification has an explanation`);
+    assert.ok(specification.label.trim() && specification.value.trim() && specification.unit.trim() && specification.explanation.trim(), `${component.slug} specification fields are populated`);
+    assert.ok(!placeholderPattern.test(`${specification.label} ${specification.value} ${specification.unit} ${specification.explanation}`), `${component.slug} specification contains no pending message`);
+    if (specification.source) assert.match(specification.source.url, /^https:\/\//, `${component.slug} specification source is a secure URL`);
   }
 }
 
 const uncoveredCategories = categories.filter((category) => !components.some((component) => component.category === category));
 assert.deepEqual(uncoveredCategories, [], 'Every listed category has catalog entries');
-assert.ok(components.length >= 40, 'The complete component catalog remains available');
 assert.ok(mainSource.includes('educational electronics reference'), 'Home page states the site purpose clearly');
-for (const detailHeading of ['Overview', 'What it does', 'How it works', 'Symbol / visual identification', 'Pin configuration or connections', 'Important specifications', 'Applications', 'Advantages', 'Limitations', 'Common mistakes', 'Troubleshooting', 'Related components']) {
+for (const detailHeading of ['Overview', 'What it does', 'How it works', 'Symbol / visual identification', 'Pin configuration or connections', 'Important specifications', 'Applications', 'Advantages', 'Limitations', 'Common mistakes', 'Troubleshooting', 'Practical examples', 'Safety precautions', 'Related components']) {
   assert.ok(mainSource.includes(detailHeading), `Component details retain the ${detailHeading} section`);
 }
+assert.ok(mainSource.includes('spec-explanation') && mainSource.includes('explanation })'), 'Specification cards render an educational explanation');
+assert.ok(mainSource.includes('spec-unit') && mainSource.includes('unit ||'), 'Specification cards render a unit');
+assert.ok(componentSource.includes('Depends on component model'), 'Unknown exact values use an explicit model-dependent value');
 assert.ok(searchComponents('op amp').some((component) => component.slug === 'op-amp'), 'Search alias resolves op amp to LM358');
 assert.ok(searchComponents('motion').some((component) => component.slug === 'pir-sensor'), 'Search finds PIR by motion function');
 assert.ok(searchComponents('ultrasonic').some((component) => component.slug === 'hc-sr04'), 'Search finds HC-SR04 by ultrasonic function');

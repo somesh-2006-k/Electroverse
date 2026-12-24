@@ -1,0 +1,1 @@
+import{t as e}from"./VoltageElm-Broeb1Au.js";import{t}from"./RailElm--6m6oZIY.js";var ClockElm=class extends t{constructor(t,n){super(t,n,e.WF_SQUARE),this.maxVoltage=2.5,this.bias=2.5,this.frequency=100,this.flags|=this.FLAG_CLOCK}getDumpClass(){return t}getShortcut(){return 0}};export{ClockElm};

@@ -1,0 +1,1 @@
+import{t as e}from"./OpAmpElm-BLt6EQEA.js";var OpAmpSwapElm=class extends e{constructor(e,t){super(e,t),this.flags|=this.FLAG_SWAP}getDumpClass(){return e}getShortcut(){return 65}};export{OpAmpSwapElm};

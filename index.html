@@ -3,26 +3,143 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101719" />
-    <meta name="description" content="A practical reference for discovering electronic components and understanding how they work." />
+    <meta name="theme-color" content="#0B0C0E" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="description" content="An educational electronics reference with 45 component guides, 3D models, Circuit Lab, CircuitJS1 simulation, and structured ECE lessons." />
     <title>Electroverse — Electronics, understood</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
   </head>
   <body>
+    <a class="skip-link" href="#app">Skip to main content</a>
     <div class="app-shell">
-      <header class="site-header">
-        <a class="brand" href="#/" aria-label="Electroverse home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M18.6 3 7.8 17h7.4l-1.8 12L24.2 15h-7.4L18.6 3Z"/></svg></span><span>electro<span class="brand-accent">verse</span><small>COMPONENT FIELD GUIDE</small></span></a>
-        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
-        <nav class="main-nav" aria-label="Main navigation">
-          <a href="#/" data-route="home">Home</a><a href="#/components" data-route="components">Components</a><a href="#/about" data-route="about">About</a><a href="#/contact" data-route="contact">Contact</a>
-        </nav>
-        <a class="header-cta" href="#/components">Explore components <span>↗</span></a>
+      <header class="site-header" id="site-header">
+        <div class="header-inner">
+          <a class="brand" href="#/" aria-label="Electroverse home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M13.6 2.5 5.2 13.3h5.4L9.2 21.5l9.6-10.8h-5.4l.2-8.2Z" fill="currentColor"/></svg>
+            </span>
+            <span class="brand-wordmark">
+              <strong>electro<span>verse</span></strong>
+              <small>PRECISION BENCH</small>
+            </span>
+          </a>
+
+          <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+            <a class="nav-link" href="#/components" data-route="components">Components</a>
+
+            <div class="nav-dropdown" data-nav-dropdown>
+              <button
+                type="button"
+                class="nav-link nav-dropdown-trigger"
+                id="virtual-lab-trigger"
+                aria-expanded="false"
+                aria-haspopup="true"
+                aria-controls="virtual-lab-menu"
+                data-route-group="lab"
+              >
+                <span>Virtual Lab</span>
+                <svg class="nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="nav-dropdown-menu" id="virtual-lab-menu" aria-label="Virtual Lab tools" hidden>
+                <a class="nav-dropdown-item" href="#/circuit-lab" data-route="circuit-lab">
+                  <span class="nav-item-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="10" r="2"/><circle cx="15" cy="10" r="2"/><path d="M7 10h2l1-3 2 6 1-3h0"/></svg>
+                  </span>
+                  <span class="nav-item-copy">
+                    <strong>Circuit Lab</strong>
+                    <small>Guided 6-step LED loop</small>
+                  </span>
+                </a>
+                <a class="nav-dropdown-item" href="#/simulation" data-route="simulation">
+                  <span class="nav-item-icon nav-item-icon-copper" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h3l2-5 3 10 2-7 2 2h4"/></svg>
+                  </span>
+                  <span class="nav-item-copy">
+                    <strong>Simulation</strong>
+                    <small>7 live CircuitJS1 circuits</small>
+                  </span>
+                </a>
+              </div>
+            </div>
+
+            <a class="nav-link" href="#/learn" data-route="learn">Learn</a>
+            <a class="nav-link" href="#/about" data-route="about">About</a>
+            <a class="nav-link" href="#/contact" data-route="contact">Contact</a>
+          </nav>
+
+          <div class="header-actions">
+            <button type="button" class="header-search-btn" id="header-search-btn" aria-label="Search components">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg>
+              <span>Search parts…</span>
+              <kbd>/</kbd>
+            </button>
+            <div class="header-auth-slot" id="header-auth-slot">
+              <a class="header-auth-link" href="#/login" data-route="login">Log in</a>
+              <a class="header-auth-btn" href="#/register" data-route="register">Register</a>
+            </div>
+            <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">
+              <span></span><span></span>
+            </button>
+          </div>
+        </div>
       </header>
+
       <main id="app" tabindex="-1"></main>
-      <footer class="site-footer"><a class="footer-brand" href="#/">electro<span>verse</span></a><p>A practical field guide to the parts that power our projects.</p><span class="footer-note">BUILT FOR THE BENCH <i></i></span></footer>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-brand-col">
+            <a class="footer-brand" href="#/">
+              <span class="brand-mark brand-mark-sm" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M13.6 2.5 5.2 13.3h5.4L9.2 21.5l9.6-10.8h-5.4l.2-8.2Z" fill="currentColor"/></svg>
+              </span>
+              <strong>electro<span>verse</span></strong>
+            </a>
+            <p class="footer-tagline">An educational electronics reference uniting component datasheets, 3D models, live simulation, and structured ECE lessons.</p>
+          </div>
+
+          <div class="footer-col">
+            <span class="footer-col-title">Reference</span>
+            <a href="#/components">Components</a>
+            <a href="#/components?category=Resistors">Resistors &amp; Passives</a>
+            <a href="#/components?category=Microcontrollers">Microcontrollers</a>
+            <a href="#/components?category=Sensors">Sensors</a>
+          </div>
+
+          <div class="footer-col">
+            <span class="footer-col-title">Virtual Lab &amp; Learn</span>
+            <a href="#/circuit-lab">Circuit Lab</a>
+            <a href="#/simulation">CircuitJS1 Simulation</a>
+            <a href="#/learn">Learning Centre</a>
+            <a href="#/learn/circuit-analysis">Circuit Analysis</a>
+          </div>
+
+          <div class="footer-col">
+            <span class="footer-col-title">Project</span>
+            <a href="#/about">About</a>
+            <a href="#/contact">Contact</a>
+            <a href="/vendor/circuitjs1/circuitjs/about.html" target="_blank" rel="noopener noreferrer">CircuitJS1 Notices</a>
+            <a href="/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">Third-Party Licenses</a>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>BUILT FOR THE BENCH · LOCAL-FIRST REFERENCE</span>
+          <span class="footer-status"><i aria-hidden="true"></i> CircuitJS1 (GPL-2.0-or-later) · Three.js (MIT)</span>
+        </div>
+      </footer>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

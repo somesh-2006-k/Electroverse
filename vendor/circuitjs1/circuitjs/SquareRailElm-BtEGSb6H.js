@@ -1,0 +1,1 @@
+import{t as e}from"./VoltageElm-Broeb1Au.js";import{t}from"./RailElm--6m6oZIY.js";var SquareRailElm=class extends t{constructor(t,n){super(t,n,e.WF_SQUARE)}getDumpClass(){return t}getShortcut(){return 0}};export{SquareRailElm};

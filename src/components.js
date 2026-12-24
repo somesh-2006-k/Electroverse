@@ -1,11 +1,7 @@
 /**
- * Component catalog.
- *
- * Keep records declarative and named so new entries can be added without
- * positional arguments. Optional study sections are normalized to an explicit
- * placeholder by createComponent(), keeping the detail layout predictable.
+ * Component catalog. Keep each record declarative and use explicit, reusable
+ * specification records so the detail page can explain values and variation.
  */
-export const INFORMATION_PENDING = 'Information to be added';
 
 export const categories = [
   'Resistors', 'Capacitors', 'Inductors', 'Diodes', 'Transistors', 'ICs',
@@ -13,27 +9,229 @@ export const categories = [
   'Power components',
 ];
 
-const asList = (value) => Array.isArray(value) && value.length ? value : [INFORMATION_PENDING];
+const asList = (value) => Array.isArray(value) ? value.filter((entry) => typeof entry === 'string' && entry.trim()) : [];
 
-const specificationUnits = new Set(['Ω', 'W', '%', 'ppm/°C', 'pF–µF', 'V', 'ns–µs', 'A', 'H', 'K', '°C', 'V / A', 'N', 'mm', 'cycles', 'kHz–MHz']);
+const specificationReferences = {
+  'op-amp': { label: 'Texas Instruments LM358 family datasheet', url: 'https://www.ti.com/lit/ds/symlink/lm358.pdf' },
+  'arduino-uno': { label: 'Arduino UNO Rev3 official specifications', url: 'https://store.arduino.cc/products/arduino-uno-rev3' },
+  'usb-c-connector': { label: 'USB Type-C Cable and Connector Specification', url: 'https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019_0.pdf' },
+  dht11: { label: 'Aosong DHT11 product manual', url: 'https://aosong.com/userfiles/files/media/DHT11%E6%95%B0%E5%AD%97%E6%B8%A9%E6%B9%BF%E5%BA%A6%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97.pdf' },
+  dht22: { label: 'Aosong AM2302 technical manual', url: 'https://aosong.com/uploadfiles/2025/04/20250417105409216.pdf' },
+  mpu6050: { label: 'TDK InvenSense MPU-6000 / MPU-6050 product specification', url: 'https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet.pdf' },
+  ne555: { label: 'Texas Instruments NE555 datasheet', url: 'https://www.ti.com/lit/ds/symlink/ne555.pdf' },
+  '7805-regulator': { label: 'Texas Instruments LM7805 family datasheet', url: 'https://www.ti.com/lit/ds/symlink/lm7800.pdf' },
+  'lm317-regulator': { label: 'Texas Instruments LM317 datasheet', url: 'https://www.ti.com/lit/ds/symlink/lm317.pdf' },
+};
 
-function normalizeSpecifications(value) {
-  return asList(value).map((entry) => {
-    if (typeof entry !== 'string') return entry;
-    if (entry === INFORMATION_PENDING) return { label: INFORMATION_PENDING, value: INFORMATION_PENDING, unit: '' };
-    const separator = entry.indexOf(':');
-    const label = separator < 0 ? entry.trim() : entry.slice(0, separator).trim();
-    const rawValue = separator < 0 ? '' : entry.slice(separator + 1).trim();
-    const isUnitOnly = specificationUnits.has(rawValue);
+const specificationUnits = [
+  'ppm/°C', 'pF–µF', 'ns–µs', 'kHz–MHz', 'V / A', '°/s', '%RH', '°C', 'µF', 'pF',
+  'µs', 'ns', 'kHz', 'MHz', 'mA', 'µA', 'mV', 'Hz', 'cm', 'nm', 'mm', 'cycles',
+  'bits', 'pins', 'channels', 'Ω', 'W', '%', 'V', 'A', 'H', 'K', 'N', '°', 'g',
+].sort((a, b) => b.length - a.length);
+
+const specificationRecord = (label, value, unit, explanation) => ({ label, value, unit, explanation });
+
+const specificationProfiles = {
+  'op-amp': [
+    specificationRecord('Supply voltage', '3–30 for TI LM358; 3–36 for TI LM358B/BA', 'V', 'These are TI family operating ranges; other manufacturers or suffixes can differ. The B/BA values must not be applied to an unmarked LM358.'),
+    specificationRecord('Amplifier channels', '2', 'channels', 'LM358 is a dual operational amplifier. Package pin numbering still depends on the selected package and exact datasheet.'),
+    specificationRecord('Gain-bandwidth product', '0.7 for TI LM358; 1.2 for TI LM358B/BA', 'MHz', 'These are TI typical family figures. Gain-bandwidth product is not a guaranteed closed-loop bandwidth for every circuit.'),
+    specificationRecord('Package options', 'DIP, SOIC, TSSOP, VSSOP and other order-code options', 'package types', 'Package and pin numbering depend on the full order code; use the matching package drawing before wiring.'),
+  ],
+  'ntc-thermistor': [
+    specificationRecord('Nominal resistance at 25 °C', 'Depends on component model', 'Ω at 25 °C', 'The nominal resistance is stated at a reference temperature, commonly 25 °C. Select the value and resistance-temperature curve for the exact thermistor.'),
+    specificationRecord('B-value', 'Depends on component model', 'K', 'The B-value describes the resistance-temperature curve between specified temperatures. Use the manufacturer curve or equation for the exact part.'),
+    specificationRecord('Operating range', 'Depends on component model', '°C', 'The usable temperature range depends on the sensor body, insulation, leads, and measurement accuracy required.'),
+    specificationRecord('Tolerance', 'Depends on component model', '%', 'Resistance and B-value tolerances affect the calculated temperature. Check which tolerance is stated and at what reference conditions.'),
+  ],
+  'arduino-uno': [
+    specificationRecord('Board reference', 'Arduino UNO Rev3 (ATmega328P)', 'board revision', 'These figures refer to the official UNO Rev3. Clones and other Uno revisions can differ.'),
+    specificationRecord('Operating voltage', '5', 'V', 'This is the UNO Rev3 logic operating voltage; it is not permission to apply 5 V to every third-party module.'),
+    specificationRecord('Recommended input voltage', '7–12', 'V', 'Arduino lists this range for the UNO Rev3 VIN/barrel input. Use the USB input or the documented board input as intended.'),
+    specificationRecord('Input-voltage limits', '6–20', 'V', 'Arduino lists these as input limits for UNO Rev3, not the recommended range. Prefer the recommended input range and verify the power path.'),
+    specificationRecord('Digital I/O', '14 total; 6 support PWM', 'pins', 'The UNO Rev3 has 14 digital I/O pins. Some pins have shared serial, interrupt, SPI, or PWM functions.'),
+    specificationRecord('Analog inputs', '6', 'pins', 'A0–A5 are analog inputs and also have alternate functions; the usable range follows the board reference and pin limits.'),
+    specificationRecord('Clock speed', '16', 'MHz', 'The ATmega328P on the official UNO Rev3 runs at 16 MHz.'),
+    specificationRecord('Flash memory', '32 (about 0.5 used by bootloader)', 'KB', 'The ATmega328P has 32 KB of flash; the official UNO Rev3 uses about 0.5 KB for its bootloader.'),
+    specificationRecord('I/O pin current', '20', 'mA per pin', 'Arduino’s UNO Rev3 specification lists 20 mA DC per I/O pin. Check all port and board limits too; do not use a GPIO as a power supply.'),
+    specificationRecord('3.3 V pin current', '50', 'mA', 'Arduino lists 50 mA for the UNO Rev3 3.3 V pin. This is a board output limit, not the current available from every clone.'),
+  ],
+  'hc-sr04': [
+    specificationRecord('Supply voltage', '5 (commonly specified HC-SR04 module)', 'V', 'This is common module documentation, not a guarantee for every clone. Confirm the board and ECHO voltage before connection.'),
+    specificationRecord('Typical measuring range', '2–400 (commonly quoted module range)', 'cm', 'This is a commonly quoted range, not a guaranteed detection envelope. Target size, angle, surface, noise, and module revision affect results.'),
+    specificationRecord('Ultrasonic carrier', '40 (commonly specified)', 'kHz', 'The module sends an ultrasonic burst near this frequency; actual board behavior should be checked against its documentation.'),
+    specificationRecord('Typical beam angle', 'about 15 (commonly quoted)', '°', 'This is an approximate module figure. The target and reflections can make the useful detection area wider or narrower.'),
+  ],
+  'usb-c-connector': [
+    specificationRecord('Receptacle contacts', '24', 'contacts', 'The USB Type-C receptacle interface defines 24 contact positions. USB 2.0-only products may leave some high-speed contacts unused.'),
+    specificationRecord('Configuration channel', 'CC1 and CC2', 'pins', 'The two CC contacts handle attachment/orientation and participate in USB Type-C power-role behavior.'),
+    specificationRecord('Data capability', 'Depends on connector, cable, controller, and board routing', 'protocol', 'A Type-C shape alone does not guarantee USB 3.x, USB4, video alternate modes, or a particular transfer rate.'),
+    specificationRecord('Power capability', 'Depends on connector, cable, CC configuration, and USB Power Delivery design', 'V / A', 'Do not infer available voltage or current from the connector. Use the Type-C/PD controller and protection required by the design.'),
+  ],
+  dht11: [
+    specificationRecord('Supply voltage', '3.3–5.5 (Aosong DHT11 manual)', 'V', 'The cited Aosong manual gives this range for its DHT11 module. Confirm whether a breakout adds a regulator or pull-up.'),
+    specificationRecord('Relative-humidity range', '5–95 (Aosong DHT11 manual)', '%RH', 'The manual’s measuring range is not the same as its accuracy range; it lists typical accuracy at 25 °C and 5 V.'),
+    specificationRecord('Temperature range', '−20 to 60 (Aosong DHT11 manual)', '°C', 'The manual lists this range; accuracy and response depend on the stated conditions and non-condensing use.'),
+    specificationRecord('Typical humidity accuracy', '±5 at 25 °C and 5 V', '%RH', 'Aosong’s manual gives this typical figure at 25 °C and 5 V. It excludes hysteresis and nonlinearity and is not a clone-wide guarantee.'),
+    specificationRecord('Typical temperature accuracy', '±2 at 25 °C and 5 V', '°C', 'Aosong’s manual gives this typical figure at 25 °C and 5 V. Actual error depends on conditions and the exact sensor.'),
+    specificationRecord('Minimum sampling interval', 'more than 2', 's', 'Aosong advises a measurement interval over 2 seconds. Faster polling can return stale readings or cause communication problems.'),
+  ],
+  dht22: [
+    specificationRecord('Supply voltage', '3.3–5.5 (Aosong AM2302 manual; typical 5)', 'V', 'This is the AM2302/DHT22 manufacturer manual range. Bare sensors and carrier boards can differ in pull-ups and pin arrangement.'),
+    specificationRecord('Relative-humidity range', '0–99.9 (extended range in manual)', '%RH', 'The manual labels this an extended range; its error curve varies with humidity and temperature, so do not treat the endpoints as equally accurate.'),
+    specificationRecord('Typical humidity accuracy', '±2 around 20–80 %RH at 25 °C; error increases near extremes', '%RH', 'This is a typical region from the manufacturer’s error curve, not a guaranteed fixed error across the full range.'),
+    specificationRecord('Temperature range', '−40 to 80 (Aosong AM2302 manual)', '°C', 'This is the AM2302 manual measurement range. Temperature accuracy and response depend on conditions.'),
+    specificationRecord('Typical temperature accuracy', '±0.5 (manufacturer manual)', '°C', 'This is a typical value from the manual. Check the accuracy curve and the exact sensor revision.'),
+    specificationRecord('Minimum sampling interval', '2', 's', 'Aosong instructs a minimum interval of 2 seconds and notes that readings represent the previous measurement.'),
+  ],
+  mpu6050: [
+    specificationRecord('IC supply voltage (VDD)', '2.375–3.46', 'V', 'These limits apply to the bare MPU-6050 IC. Breakout boards may add regulators and must be checked separately.'),
+    specificationRecord('Logic supply (VLOGIC)', '1.8 ±5% or VDD', 'V', 'The MPU-6050 datasheet specifies this logic supply. Do not assume a breakout board accepts 5 V logic.'),
+    specificationRecord('Accelerometer full scale', 'selectable: ±2, ±4, ±8, ±16', 'g', 'The range is programmable. Higher full scale increases range but reduces sensitivity per g.'),
+    specificationRecord('Gyroscope full scale', 'selectable: ±250, ±500, ±1000, ±2000', '°/s', 'The range is programmable. Select it to avoid clipping expected angular speed while preserving resolution.'),
+    specificationRecord('Output resolution', '16', 'bits', 'The accelerometer and gyroscope output registers use 16-bit signed samples; calibration and noise still affect physical accuracy.'),
+  ],
+  ne555: [
+    specificationRecord('Recommended supply (TI NE555)', '4.5–16', 'V', 'This is the TI NE555 recommended operating range. Other 555-family variants have different ranges; check the complete part marking.'),
+    specificationRecord('Timer modes', 'monostable and astable', 'modes', 'External resistor and capacitor networks set one-shot timing or repeated oscillation; component tolerances affect the result.'),
+    specificationRecord('Comparator thresholds', 'approximately 1/3 and 2/3 of VCC', 'VCC ratio', 'These are the classic internal trigger and threshold levels described by TI; exact behavior and timing depend on variant and circuit.'),
+    specificationRecord('Package', '8-pin; package style varies by order code', 'package types', 'Check the package drawing and pin-one marker before using the classic DIP-8 pin map.'),
+  ],
+  '7805-regulator': [
+    specificationRecord('Nominal output (TI LM7805 family)', '5', 'V', 'The 7805 designation identifies a nominal 5 V output. Output tolerance depends on manufacturer, suffix, temperature, and load.'),
+    specificationRecord('Output current', 'up to 1.5 for the TI family with suitable thermal conditions', 'A', 'The datasheet headline current requires adequate heat removal. Package, input-output drop, ambient temperature, and safe-area limits constrain real use.'),
+    specificationRecord('Input and dropout', 'Depends on component model and load', 'V', 'The regulator needs input headroom above 5 V. Check the selected datasheet’s dropout, minimum input, and thermal dissipation.'),
+  ],
+  'lm317-regulator': [
+    specificationRecord('Adjustable output range (TI LM317)', '1.25–37', 'V', 'This is the TI LM317 family output range; the circuit must provide sufficient input headroom and remain within thermal limits.'),
+    specificationRecord('Output current', 'up to 1.5 for the TI device under stated conditions', 'A', 'This is a datasheet headline limit, not a universal continuous current. Package, heatsinking, input-output difference, and temperature matter.'),
+    specificationRecord('Reference voltage', 'about 1.25', 'V', 'The regulator maintains a reference between OUT and ADJ; resistor tolerance and adjustment current affect the calculated output.'),
+    specificationRecord('Output setting', 'two-resistor network; see exact datasheet equation', 'configuration', 'The external divider selects output voltage. Use the manufacturer equation and verify resistor power and stability capacitors.'),
+  ],
+};
+
+const specificationGuidance = [
+  [/resistance|ohms?|dcr|esr/i, 'Resistance controls current and voltage drop. Compare the nominal value with tolerance, power dissipation, frequency, and temperature conditions.'],
+  [/power|dissipation|thermal/i, 'Power is converted to heat. The usable limit depends on package, PCB or heatsink, ambient temperature, and derating in the datasheet.'],
+  [/tolerance/i, 'Tolerance is the allowed difference from the nominal value. It affects circuit accuracy and is specified at stated conditions.'],
+  [/temperature coefficient|b-value/i, 'This describes how resistance changes with temperature. For an NTC, check the specified reference temperature and the manufacturer curve.'],
+  [/capacitance/i, 'Capacitance is charge stored per volt. Effective capacitance can change with dielectric, DC bias, temperature, frequency, and tolerance.'],
+  [/dielectric/i, 'The dielectric class affects capacitance stability, losses, voltage dependence, and temperature behavior. Use the exact part datasheet.'],
+  [/inductance|impedance/i, 'Inductance or impedance describes opposition to changing current. Impedance for ferrite parts must be read at the stated frequency.'],
+  [/saturation/i, 'Saturation current is the point where an inductor loses significant inductance. Check the vendor test definition and peak circuit current.'],
+  [/forward voltage|forward drop/i, 'Forward voltage is measured at a stated current and temperature; it is not a fixed drop at every operating point.'],
+  [/reverse voltage|zener voltage/i, 'This is a reverse-bias limit or operating point. Check test current, transient conditions, and derating before choosing a part.'],
+  [/recovery|switching/i, 'Switching time matters when the device changes state rapidly. The value depends on test conditions and the exact device construction.'],
+  [/collector current|rated current|output current|ripple current|current/i, 'Current limits depend on the device, temperature, cooling, pulse duration, and surrounding circuit. Do not treat an absolute maximum as a design target.'],
+  [/gain|hfe|bandwidth|offset/i, 'This describes signal behavior under specified conditions. Check minimum, typical, and maximum limits rather than relying on a single typical figure.'],
+  [/supply|logic|input voltage|output voltage|voltage|vcc|vdd/i, 'Voltage limits and operating ranges depend on the exact variant. Distinguish recommended operating conditions from absolute maximum ratings.'],
+  [/frequency|clock/i, 'Frequency describes repetition or switching rate. The usable range depends on the selected part and operating conditions.'],
+  [/range|distance|beam angle/i, 'This is a measurement or detection range, not a guaranteed result in every environment. Target, alignment, temperature, and module revision can change it.'],
+  [/wavelength|spectral|responsivity/i, 'This describes how the sensor responds to light. Use the wavelength curve and test conditions from the selected part datasheet.'],
+  [/response/i, 'Response depends on the sensor type, illumination, and measurement circuit. Use the selected part curve and stated test conditions.'],
+  [/zener voltage/i, 'Zener voltage is specified at a stated reverse test current and temperature. Choose the exact part, then check current, tolerance, and power dissipation.'],
+  [/timing|period|pulse|data rate|sample/i, 'Timing values depend on the operating mode and external circuit. Follow the datasheet timing diagrams and minimum update interval.'],
+  [/efficiency/i, 'Efficiency varies with input/output voltage, load, switching frequency, temperature, and layout; it is not one fixed module value.'],
+  [/contact|pin|package|gate count|channel|interface|protocol|memory|flash|gpio|pitch|wire/i, 'This is a configuration or physical-interface property. Check the exact package, board revision, connector, and datasheet before wiring.'],
+  [/life|cycles|actuation|travel|force/i, 'Mechanical ratings are measured under stated loads and test conditions. Switch feel and life vary by part and mounting.'],
+];
+
+function specificationExplanation(label, value, component) {
+  const rule = specificationGuidance.find(([pattern]) => pattern.test(label));
+  const base = rule?.[1] || `This helps compare ${component.name} options. Check the exact manufacturer datasheet and the circuit operating conditions before treating a value as a limit.`;
+  if (/^depends on component model/i.test(value)) {
+    return `${base} The value depends on the exact component or board model; use its manufacturer datasheet rather than assuming a family-wide number.`;
+  }
+  if (/typical|commonly|often/i.test(value)) {
+    return `${base} This is a typical or commonly quoted example, not a guaranteed limit; confirm the exact part and test conditions.`;
+  }
+  return base;
+}
+
+function normalizeSpecifications(value, component) {
+  const definitions = specificationProfiles[component.slug] || value;
+  return (Array.isArray(definitions) ? definitions : []).map((entry) => {
+    const provided = entry && typeof entry === 'object' ? entry : null;
+    const sourceText = typeof entry === 'string' ? entry : '';
+    const separator = sourceText.indexOf(':');
+    const label = String(provided?.label || (separator < 0 ? sourceText : sourceText.slice(0, separator))).trim();
+    let rawValue = String(provided?.value ?? (separator < 0 ? '' : sourceText.slice(separator + 1))).trim();
+    let unit = String(provided?.unit || '').trim();
+    if (!unit && specificationUnits.includes(rawValue)) {
+      unit = rawValue;
+      rawValue = '';
+    }
+    if (!unit && rawValue) {
+      const detectedUnit = specificationUnits.find((candidate) => rawValue.endsWith(candidate));
+      if (detectedUnit) {
+        rawValue = rawValue.slice(0, rawValue.length - detectedUnit.length).trim();
+        unit = detectedUnit;
+      }
+    }
+    const hasUnspecifiedValue = !rawValue
+      || /information\s+to\s+be\s+added|^t\s*b\s*d$|\bdependent\b|\bspecific\b|\bdepends on\b|\bvaries (?:by|with)\b|\bsee exact\b/i.test(rawValue);
+    const normalizedValue = hasUnspecifiedValue ? 'Depends on component model' : rawValue;
+    const normalizedUnit = unit || '—';
     return {
-      label,
-      value: !rawValue || isUnitOnly ? INFORMATION_PENDING : rawValue,
-      unit: isUnitOnly ? rawValue : '',
+      label: label || 'Specification',
+      value: normalizedValue,
+      unit: normalizedUnit,
+      explanation: provided?.explanation || specificationExplanation(label || 'specification', normalizedValue, component),
+      source: provided?.source || specificationReferences[component.slug] || null,
     };
   });
 }
 
+const learningGuides = {
+  resistor: { examples: ['Choose a series resistor for an LED from the supply voltage, the LED forward voltage at its chosen current, and Ohm’s law.'], safety: ['Measure resistance only with circuit power removed; confirm the expected dissipation and temperature rating before energizing.'] },
+  'ceramic-capacitor': { examples: ['Place a suitable ceramic capacitor close to an IC supply pin to reduce local high-frequency supply noise.'], safety: ['Check voltage derating and polarity requirements of the circuit; some high-capacitance ceramics lose effective capacitance under DC bias.'] },
+  inductor: { examples: ['In a buck-converter teaching circuit, inspect how the inductor stores energy during one switch state and releases it during the next.'], safety: ['Check peak current and temperature; a saturated or overheated inductor can cause excessive current elsewhere in the circuit.'] },
+  'rectifier-diode': { examples: ['Use a rectifier diode in a low-voltage half-wave rectifier and compare the output waveform with the diode removed.'], safety: ['Observe anode/cathode orientation and verify reverse-voltage and current ratings; do not probe an energized mains rectifier.'] },
+  bjt: { examples: ['Use an NPN transistor as a low-side switch for a small indicator load, with a calculated base resistor and a flyback diode for an inductive load.'], safety: ['Limit base and collector current, and add a suitable flyback path when switching a relay or motor.'] },
+  'op-amp': { examples: ['Build a low-voltage non-inverting amplifier and measure how output swing and bandwidth change with supply and load.'], safety: ['Keep every input within the common-mode and absolute-maximum limits; the output is not generally rail-to-rail.'] },
+  'ntc-thermistor': { examples: ['Make a temperature-sensing divider and convert its measured voltage to temperature using the selected thermistor’s resistance table.'], safety: ['Keep sensing current low enough to avoid self-heating, and insulate the sensor when measuring conductive or hot surfaces.'] },
+  'arduino-uno': { examples: ['Read a pushbutton on a digital input and drive an LED through a current-limiting resistor.'], safety: ['Use the exact board revision pinout and stay within its I/O and supply limits; never connect an unknown voltage directly to a pin.'] },
+  'hc-sr04': { examples: ['Measure echo pulse width to estimate the distance to a flat target, then compare readings at different angles.'], safety: ['Many modules drive ECHO at 5 V; level-shift it before connecting to a 3.3 V-only input and verify the module documentation.'] },
+  'usb-c-connector': { examples: ['Identify VBUS, ground, CC, and data contacts on a receptacle footprint before designing a low-voltage USB 2.0 device.'], safety: ['Do not assume a connector’s VBUS voltage or current from its shape; use the required CC/PD circuitry and rated protection.'] },
+  'tactile-switch': { examples: ['Connect a momentary switch to a microcontroller input with a pull-up and compare software debounce methods.'], safety: ['Confirm which leads are internally paired before wiring; keep voltage and current within the switch contact rating.'] },
+  'red-led': { examples: ['Build a status indicator with a series resistor and compare current and brightness at two safe operating points.'], safety: ['Never connect an LED directly across a supply without current limiting; check polarity and the exact forward-current rating.'] },
+  'buck-converter': { examples: ['Use a rated low-voltage buck module to reduce a bench supply and measure output regulation as the load changes.'], safety: ['Check input polarity, load limits, and heat; the output capacitor can remain charged after input power is removed.'] },
+  potentiometer: { examples: ['Wire the two ends across a low-voltage reference and use the wiper as an adjustable divider output.'], safety: ['Do not exceed track power or terminal voltage; avoid using an unverified wiper connection in a safety-critical control.'] },
+  breadboard: { examples: ['Build a resistor divider and use continuity mode with power removed to map the breadboard’s connected hole groups.'], safety: ['Use breadboards for low-voltage, low-current prototypes only; never place mains voltage or high-current loads on them.'] },
+  ldr: { examples: ['Combine an LDR with a fixed resistor in a divider and log the output as illumination changes.'], safety: ['Keep sensor current and voltage within the selected part’s ratings; readings depend strongly on light spectrum and geometry.'] },
+  'electrolytic-capacitor': { examples: ['Add a correctly rated electrolytic capacitor as bulk smoothing after a low-voltage rectifier or regulator.'], safety: ['Observe polarity and voltage rating; discharge the capacitor through a suitable resistor and verify voltage before handling.'] },
+  'tantalum-capacitor': { examples: ['Use a correctly derated tantalum part for local supply bypassing where its capacitance and size suit the design.'], safety: ['Observe marked polarity and surge-current limits; reverse connection or excessive inrush can cause failure.'] },
+  'ferrite-bead': { examples: ['Place a ferrite bead in series with a noisy supply branch and compare conducted noise over the bead’s impedance curve.'], safety: ['Check DC current, DC resistance, and temperature rise; a bead is not a substitute for a correctly rated inductor.'] },
+  'zener-diode': { examples: ['Build a low-current shunt reference with a series resistor and calculate the resistor for the full input and load range.'], safety: ['Always limit current and check diode power; the nominal Zener voltage is specified at a particular test current.'] },
+  'schottky-diode': { examples: ['Compare a Schottky diode and a silicon rectifier in a low-voltage clamp or reverse-polarity demonstration.'], safety: ['Check reverse-voltage and leakage limits at temperature; low forward drop does not imply high reverse-voltage capability.'] },
+  photodiode: { examples: ['Connect a photodiode to a transimpedance amplifier and observe output changes under controlled illumination.'], safety: ['Avoid exceeding reverse-bias limits and protect the sensor from ESD; never stare into an optical source used for testing.'] },
+  'pnp-transistor': { examples: ['Use a PNP transistor as a high-side switch in a low-voltage circuit and measure base drive relative to its emitter.'], safety: ['Keep base-emitter voltage and collector current within limits; use a suitable clamp for inductive loads.'] },
+  'n-channel-mosfet': { examples: ['Switch a low-voltage load on the low side and compare a logic-level MOSFET’s gate drive and voltage drop.'], safety: ['Protect the gate from ESD and stay within the maximum gate-source voltage; verify the part is fully enhanced at your drive voltage.'] },
+  'p-channel-mosfet': { examples: ['Use a P-channel MOSFET as a high-side switch and observe how its gate voltage is referenced to the source.'], safety: ['Do not exceed gate-source limits; check body-diode direction and ensure the gate cannot float into an unsafe state.'] },
+  ne555: { examples: ['Build an astable LED flasher and vary the timing resistor or capacitor while measuring the output period.'], safety: ['Use the exact timer variant’s supply and output limits; do not connect an inductive or high-current load directly to the output.'] },
+  '7805-regulator': { examples: ['Regulate a suitable low-voltage DC input to a 5 V rail and measure regulator temperature as load current increases.'], safety: ['Check input/output polarity and thermal dissipation; a linear regulator can become hot even below its current rating.'] },
+  'lm317-regulator': { examples: ['Set an adjustable low-voltage output with the recommended resistor network, then verify output and heat under load.'], safety: ['Check dropout, resistor power, capacitors, current limit, and heatsinking for the exact package and operating conditions.'] },
+  'logic-gate-ic': { examples: ['Combine two pushbutton inputs with a NAND or AND gate and observe the truth table on an LED output.'], safety: ['Use the correct logic-family supply and thresholds; tie unused inputs to defined logic levels as directed by the datasheet.'] },
+  dht11: { examples: ['Read the DHT11 data line at the manufacturer’s required interval and log temperature and humidity beside a reference instrument.'], safety: ['Avoid condensation and chemical contamination; do not use this low-cost sensor as a safety or emergency measurement device.'] },
+  dht22: { examples: ['Read an AM2302/DHT22 periodically in a room logger and compare its slower update interval with a second sensor.'], safety: ['Follow the sensor’s update interval and non-condensing operating conditions; breakout-board supply wiring can differ.'] },
+  'pir-sensor': { examples: ['Use a PIR module output to trigger a low-voltage indicator, then adjust its hold time and sensitivity controls if fitted.'], safety: ['Verify the module supply and output logic before connecting a controller; keep the sensor lens unobstructed.'] },
+  mpu6050: { examples: ['Read accelerometer and gyroscope data over I²C, then estimate tilt while the board is stationary and moving.'], safety: ['Power the bare IC only within its supply limits; breakout boards may add regulators but their logic-level tolerance is board-specific.'] },
+  'hall-effect-sensor': { examples: ['Move a magnet past a Hall sensor and record switching distance or analog output while changing orientation.'], safety: ['Identify whether the selected part is analog, unipolar, or latching and follow its supply and magnetic-field limits.'] },
+  'esp32-dev-board': { examples: ['Read a sensor and publish the measurement over Wi-Fi using the exact board’s supported GPIO and radio configuration.'], safety: ['Treat GPIO as 3.3 V logic unless the board documentation explicitly states otherwise; account for antenna and power-current requirements.'] },
+  'esp8266-dev-board': { examples: ['Build a Wi-Fi sensor node and send periodic measurements to a local dashboard or serial monitor.'], safety: ['Use the board’s specified 3.3 V logic and supply capability; do not infer chip pins from silkscreen labels without its pinout.'] },
+  'stm32-dev-board': { examples: ['Configure a timer output and GPIO input on a named STM32 board, then inspect the signals with a logic analyzer.'], safety: ['Check the board schematic, MCU alternate-function table, and I/O voltage limits before wiring or powering it.'] },
+  'hc05-bluetooth-module': { examples: ['Send text over a UART link between an HC-05 module and a controller after configuring the module’s documented role.'], safety: ['Check the breakout’s RX logic level and regulator; the radio module and carrier board may have different supply requirements.'] },
+  'gps-module': { examples: ['Read NMEA sentences from a GPS module over UART outdoors and compare fix quality with antenna placement.'], safety: ['Use the correct antenna and supply; reception is unreliable indoors and the module’s output level may not match every host.'] },
+  'rfid-module': { examples: ['Read a compatible RFID tag with a reader board and record the tag identifier over its documented host interface.'], safety: ['Match tag and reader frequency/protocol; follow the module’s power and antenna layout requirements.'] },
+  'relay-module': { examples: ['Switch a low-voltage lamp with a relay module and separately observe the control input and COM/NO contact state.'], safety: ['Treat relay contacts as electrically hazardous when connected to mains; use rated isolation, enclosure, wiring, and qualified supervision.'] },
+  'pin-header': { examples: ['Choose a header with matching pitch and row count, then mark pin 1 before assembling a controller breakout.'], safety: ['Match the mating connector and current rating; inspect orientation before applying power to avoid reversed connections.'] },
+  'terminal-block': { examples: ['Terminate a low-voltage supply wire in a matching terminal block and verify retention with a gentle pull test.'], safety: ['Use the specified wire range and tightening method; keep copper strands enclosed and never exceed voltage/current ratings.'] },
+  'boost-converter': { examples: ['Raise a low-voltage input with a rated boost module and measure how input current rises as output load increases.'], safety: ['Check input current, output voltage, polarity, thermal limits, and stored charge; boosted output can exceed the input substantially.'] },
+  'bridge-rectifier': { examples: ['Build a low-voltage full-wave rectifier from an isolated AC source and observe the pulsating DC output before adding a capacitor.'], safety: ['Use an isolated low-voltage source for learning; rectified mains remains lethal and capacitors may retain charge after disconnection.'] },
+};
+
 function createComponent(record) {
+  const learningGuide = learningGuides[record.slug] || {};
   return {
     ...record,
     searchTerms: Array.isArray(record.searchTerms) ? record.searchTerms : [],
@@ -47,21 +245,23 @@ function createComponent(record) {
         : [...(record.connectionDiagram.left || []), ...(record.connectionDiagram.right || [])].join(', ')}.`,
     } : null),
     pinoutWarning: record.pinoutWarning ?? true,
-    componentType: record.componentType || INFORMATION_PENDING,
-    terminalCount: record.terminalCount ?? INFORMATION_PENDING,
-    referenceUnit: record.referenceUnit || INFORMATION_PENDING,
+    componentType: record.componentType || 'Electronic component',
+    terminalCount: record.terminalCount || 'Varies by package or board revision',
+    referenceUnit: record.referenceUnit || 'Multiple; see specifications',
     visualType: record.visualType || 'generic',
-    overview: record.overview || INFORMATION_PENDING,
-    whatItDoes: record.whatItDoes || INFORMATION_PENDING,
-    workingPrinciple: record.workingPrinciple || INFORMATION_PENDING,
-    visualIdentification: record.visualIdentification || INFORMATION_PENDING,
+    overview: record.overview || 'See the component function and practical example below.',
+    whatItDoes: record.whatItDoes || 'Function depends on the selected component model and circuit.',
+    workingPrinciple: record.workingPrinciple || 'Use the exact part datasheet to understand its operating conditions and internal behavior.',
+    visualIdentification: record.visualIdentification || 'Package markings and appearance vary; identify the exact part from its datasheet.',
     connections: asList(record.connections),
-    specifications: normalizeSpecifications(record.specifications),
+    specifications: normalizeSpecifications(record.specifications, record),
     applications: asList(record.applications),
     advantages: asList(record.advantages),
     limitations: asList(record.limitations),
     commonMistakes: asList(record.commonMistakes),
     troubleshooting: asList(record.troubleshooting),
+    practicalExamples: asList(record.practicalExamples || learningGuide.examples),
+    safetyPrecautions: asList(record.safetyPrecautions || learningGuide.safety),
     related: asList(record.related),
   };
 }

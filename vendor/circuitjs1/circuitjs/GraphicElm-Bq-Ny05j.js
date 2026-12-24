@@ -1,0 +1,1 @@
+import{t as e}from"./CircuitElm-hYjXWsQq.js";var GraphicElm=class extends e{isGraphicElm(){return!0}constructor(e,t,n,r,i){n===void 0?super(e,t):super(e,t,n,r,i)}getPostCount(){return 0}};export{GraphicElm as t};

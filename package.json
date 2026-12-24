@@ -3,5 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.js", "dev": "node server.js", "check": "node --check src/main.js && node --check src/components.js && node --check src/ai-lab.js && node --check src/project-schema.js && node --check src/project-visuals.js && node --check src/projects/led-blink-arduino-uno.js && node --check src/projects/push-button-led-arduino-uno.js && node --check server.js && node scripts/validate-catalog.js" }
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check src/main.js && node --check src/circuit-lab/CircuitLab.js && node --check src/circuit-lab/circuits.js && node --check src/simulation/SimulationPage.js && node --check src/simulation/simulationCircuits.js && node --check src/learning/curriculum.js && node --check src/learning/diagrams.js && node --check src/learning/quizEngine.js && node --check src/learning/LearningCentre.js && node --check src/services/env.config.js && node --check src/services/config.js && node --check src/services/redirects.js && node --check src/services/supabaseClient.js && node --check src/services/authService.js && node --check src/services/progressService.js && node --check src/account/AuthPages.js && node --check src/account/DashboardPage.js && node --check src/viewers/Component3DViewer.js && node --check src/viewers/modelRegistry.js && node --check src/viewers/modelKit.js && node --check src/viewers/metadata/pins.js && node --check src/viewers/models/resistor.js && node --check src/viewers/models/resistorColourCode.js && node --check src/components.js && node --check src/ai-lab.js && node --check src/project-schema.js && node --check src/project-visuals.js && node --check src/physical-wiring.js && node --check src/projects/led-blink-arduino-uno.js && node --check src/projects/push-button-led-arduino-uno.js && node --check server.js && node --check scripts/validate-catalog.js && node --check scripts/validate-models.js && node --check scripts/validate-circuit-lab.js && node --check scripts/validate-learning.js && node --check scripts/validate-auth.js && node --check scripts/validate-progress.js && node --check scripts/validate-dashboard.js && node --check scripts/build.js && node scripts/validate-catalog.js && node scripts/validate-models.js && node scripts/validate-circuit-lab.js && node scripts/validate-learning.js && node scripts/validate-auth.js && node scripts/validate-progress.js && node scripts/validate-dashboard.js",
+    "build": "npm run check && node scripts/build.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "three": "0.187.0"
+  }
 }

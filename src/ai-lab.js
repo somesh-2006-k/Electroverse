@@ -25,7 +25,7 @@ export function ComponentList(project) {
   const components = Array.isArray(project.components) ? project.components : [];
   return `<div class="project-component-list">${components.map((component, index) => {
     if (!component || typeof component !== 'object') return `<article class="project-component-card component-data-warning" role="alert">Invalid component record ${index + 1}.</article>`;
-    return `<article class="project-component-card">${ComponentVisual({ component })}<div class="project-component-info"><div class="project-component-title"><strong>${escapeHtml(component.name || 'Unnamed component')}</strong><span>× ${escapeHtml(component.quantity ?? 'Information to be added')}</span></div><p>${escapeHtml(component.purpose || 'Information to be added')}</p></div></article>`;
+    return `<article class="project-component-card">${ComponentVisual({ component })}<div class="project-component-info"><div class="project-component-title"><strong>${escapeHtml(component.name || 'Unnamed component')}</strong><span>× ${escapeHtml(component.quantity ?? 'Quantity not specified')}</span></div><p>${escapeHtml(component.purpose || 'Purpose not specified for this project.')}</p></div></article>`;
   }).join('')}</div>`;
 }
 
