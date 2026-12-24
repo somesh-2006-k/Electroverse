@@ -908,9 +908,9 @@ function contactPage() {
 
     <div class="pb-contact-grid">
       <div>
-        <a class="pb-contact-card" href="mailto:hello@electroverse.dev">
+        <a class="pb-contact-card" href="mailto:kulkarnisomesh22@gmail.com">
           <span class="pb-eyebrow">DIRECT EMAIL</span>
-          <strong>hello@electroverse.dev</strong>
+          <strong>kulkarnisomesh22@gmail.com</strong>
           <p>Use your email client to send technical corrections, suggestions, or GPL corresponding-source requests for the bundled CircuitJS1 commit.</p>
           <span class="pb-inline-link">Open email app <span aria-hidden="true">↗</span></span>
         </a>

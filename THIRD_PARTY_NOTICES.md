@@ -31,7 +31,7 @@ In accordance with the GNU General Public License v2 (Section 3):
 
 - The exact upstream source code corresponding to the bundled CircuitJS1 build is pinned at commit `602b43ac2c3b17ca7afcd6a2649ead84bec6054f` in https://github.com/pfalstad/circuitjs1.
 - The only source/entry modification made by Electroverse is the removal of the two unused HTML tags in `vendor/circuitjs1/circuitjs.html` documented above (the upstream `ts/circuitjs.html` source matches those removals verbatim; build configuration is the upstream `ts/vite.config.ts` with `base: './'`).
-- Whenever this project distributes the compiled `vendor/circuitjs1/` bundle (including hosted deployments or packaged archives), the corresponding source for this exact commit—or a written offer valid for at least three years to provide it at no more than the cost of distribution—must remain available alongside the distribution. If the upstream repository ever becomes unavailable, Electroverse maintainers will provide the archived source corresponding to `602b43ac2c3b17ca7afcd6a2649ead84bec6054f` upon request via the project contact (`hello@electroverse.dev`).
+- Whenever this project distributes the compiled `vendor/circuitjs1/` bundle (including hosted deployments or packaged archives), the corresponding source for this exact commit—or a written offer valid for at least three years to provide it at no more than the cost of distribution—must remain available alongside the distribution. If the upstream repository ever becomes unavailable, Electroverse maintainers will provide the archived source corresponding to `602b43ac2c3b17ca7afcd6a2649ead84bec6054f` upon request via the project contact (`kulkarnisomesh22@gmail.com`).
 
 ## Third-Party Components Bundled Inside CircuitJS1
 

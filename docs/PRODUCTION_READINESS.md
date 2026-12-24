@@ -41,7 +41,7 @@
 5. **Clean repository commit**
    - Review `git status` and commit tracked project files while keeping `.env.local` and `dist/` untracked.
 6. **GPL-2.0-or-later compliance confirmation**
-   - Confirm `THIRD_PARTY_NOTICES.md` and the corresponding-source contact email (`hello@electroverse.dev`) are accurate and monitored for CircuitJS1 requests.
+   - Confirm `THIRD_PARTY_NOTICES.md` and the corresponding-source contact email (`kulkarnisomesh22@gmail.com`) are accurate and monitored for CircuitJS1 requests.
 
 ---
 
