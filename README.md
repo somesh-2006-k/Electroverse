@@ -25,6 +25,21 @@ Everything in the component catalog, 3D viewer, Circuit Lab, CircuitJS1 simulati
 - **Optional Student Accounts & Dashboard (`#/login`, `#/register`, `#/forgot-password`, `#/reset-password`, `#/dashboard`)** — Supabase Auth (email/password + PKCE OAuth code paths for Google & GitHub), per-user lesson completion tracking, saved self-study quiz attempts, and a personal progress dashboard. *(Guest users remain fully stateless with zero database requests.)*
 
 ---
+---
+
+## Application Screenshots
+
+### Homepage
+![Electroverse Homepage](home.png)
+
+### Component 3D Viewer
+![Component 3D Viewer](3d.png)
+
+### Circuit Simulation
+![Circuit Simulation](simulation.png)
+
+### Learning Centre
+![Learning Centre](learning.png)
 
 ## Technology Stack
 
