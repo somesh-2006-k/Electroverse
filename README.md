@@ -99,7 +99,7 @@ npm start
 
 Open the application in your browser:
 
-http://localhost:5173
+https://electroverse-navy.vercel.app
 
 Guest features work immediately without configuring Supabase.
 
