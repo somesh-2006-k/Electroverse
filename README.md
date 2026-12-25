@@ -32,25 +32,25 @@ Everything in the component catalog, 3D viewer, Circuit Lab, CircuitJS1 simulati
 
 The main Electroverse interface for exploring electronics components, simulations, and learning resources.
 
-![Electroverse Homepage](home.png)
+![Electroverse Homepage](electroverse-screenshots/home.png)
 
 ### Component 3D Viewer
 
 Interactive 3D electronic component models with inspection and navigation controls.
 
-![Component 3D Viewer](3d.png)
+![Component 3D Viewer](electroverse-screenshots/3d.png)
 
 ### Circuit Simulation
 
 Interactive electrical experiments powered by the locally hosted CircuitJS1 engine.
 
-![Circuit Simulation](simulation.png)
+![Circuit Simulation](electroverse-screenshots/simulation.png)
 
 ### Learning Centre
 
 Structured ECE subjects, lessons, worked examples, and quizzes.
 
-![Learning Centre](learning.png)
+![Learning Centre](electroverse-screenshots/learning.png)
 
 ---
 
