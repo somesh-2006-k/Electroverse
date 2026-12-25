@@ -1,5 +1,7 @@
 # Electroverse
 
+🌐 **Live Website:** https://electroverse-navy.vercel.app
+
 An educational electronics reference and learning platform built with vanilla JavaScript ES modules, hash-based routing, local Three.js 3D models, a locally hosted CircuitJS1 simulator, structured ECE lessons, and optional Supabase accounts for learning progress.
 
 Everything in the component catalog, 3D viewer, Circuit Lab, CircuitJS1 simulation suite, and Learning Centre works **without signing in**.
